@@ -1,0 +1,19 @@
+# Dependabot opens PRs for outdated/vulnerable dependencies once this repo is
+# on GitHub. Review, let CI/tests run, merge, then `./ruuvi.sh update`.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /app
+    schedule:
+      interval: weekly
+    groups:
+      python-deps:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

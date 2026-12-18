@@ -1,0 +1,8 @@
+# Only app/ is needed in the build context (see Dockerfile COPY lines).
+*
+!app/requirements.txt
+!app/ruuvi/
+!app/static/
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache

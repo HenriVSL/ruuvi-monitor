@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight" data-density="comfortable">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="referrer" content="same-origin">
+  <title>Ruuvi Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="vendor/uPlot.min.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- Applies the saved theme before first paint (external file: CSP forbids inline scripts). -->
+  <script src="js/boot.js"></script>
+  <script src="vendor/uPlot.iife.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/" aria-label="Ruuvi Monitor, dashboard">
+        <img class="brand-mark" src="favicon.svg" alt="" width="28" height="28">
+        <span class="brand-name">Ruuvi <span class="brand-sub">Monitor</span></span>
+      </a>
+      <nav class="mainnav" aria-label="Main">
+        <a href="#/" data-nav="dashboard">Sensors</a>
+        <a href="#/compare" data-nav="compare">Compare</a>
+      </nav>
+      <div class="topbar-actions">
+        <div class="live" id="live" role="status" aria-live="polite">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="live-text">Connecting…</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="auth-btn" type="button" hidden>Sign in</button>
+        <button class="icon-btn" id="settings-btn" type="button" aria-label="Settings" aria-haspopup="dialog" aria-controls="drawer"></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="main" tabindex="-1"></main>
+
+  <div class="drawer-scrim" id="drawer-scrim" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden></aside>
+
+  <dialog class="modal" id="modal"></dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

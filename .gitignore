@@ -1,0 +1,30 @@
+# Local configuration / secrets
+.env
+.env.*
+!.env.example
+
+# Backups and runtime data
+backups/
+*.db
+*.db-wal
+*.db-shm
+*.db.gz
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store

@@ -1,0 +1,103 @@
+# Ruuvi Monitor — collector (BLE scanner) + web (dashboard/API).
+#
+#   cp .env.example .env      # optional, every setting has a default
+#   docker compose up -d --build
+#   open http://localhost:8090
+#
+# Both services use the same image and share the `ruuvi-data` volume (SQLite).
+name: ruuvi-monitor
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-env-file: &env-file
+  - path: .env
+    required: false   # .env is optional; defaults are baked into the app
+
+services:
+  collector:
+    image: ruuvi-monitor:latest
+    build:
+      context: .
+      args:
+        VERSION: ${RUUVI_VERSION:-dev}
+    # Built by this service; `web` reuses the same image (no second build).
+    container_name: ruuvi-collector
+    # Exec form, no shell and no `init: true`: the file capabilities on
+    # python-ble are only honoured when it is exec'd directly by the runtime
+    # (with no-new-privileges, an intermediate shell/tini would drop them).
+    command: ["python-ble", "-m", "ruuvi.collector"]
+    # Bluetooth sockets only exist in the host's (initial) network namespace.
+    # The collector listens on nothing, so this exposes no ports.
+    network_mode: host
+    restart: unless-stopped
+    env_file: *env-file
+    environment:
+      # Allows `RUUVI_SCANNER=mock docker compose up -d` from the shell;
+      # otherwise taken from .env (default: hci).
+      RUUVI_SCANNER: ${RUUVI_SCANNER:-hci}
+    volumes:
+      - ruuvi-data:/data
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop: [ALL]
+    # Only these two land in the bounding set; python-ble (file caps) picks
+    # them up. Raw HCI needs NET_RAW; bringing hci0 up needs NET_ADMIN.
+    cap_add: [NET_ADMIN, NET_RAW]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 192m
+    logging: *logging
+    # Healthy = the collector wrote its heartbeat row within the last 60 s.
+    # (Also healthy while waiting for an adapter; see /api/status for state.)
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import os, sqlite3, sys, time
+          c = sqlite3.connect(os.environ.get("RUUVI_DB", "/data/ruuvi.db"), timeout=5)
+          r = c.execute("SELECT updated FROM collector_status WHERE id=1").fetchone()
+          sys.exit(0 if r and r[0] and time.time() - r[0] < 60 else 1)
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
+  web:
+    image: ruuvi-monitor:latest
+    pull_policy: never
+    container_name: ruuvi-web
+    command: ["python", "-m", "ruuvi.web"]
+    depends_on:
+      collector:
+        condition: service_started
+    restart: unless-stopped
+    env_file: *env-file
+    ports:
+      # Local-only by default. RUUVI_BIND=0.0.0.0 (or the LAN IP) for LAN.
+      - "${RUUVI_BIND:-127.0.0.1}:${RUUVI_PORT:-8090}:8080"
+    volumes:
+      - ruuvi-data:/data
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 256m
+    logging: *logging
+    # Healthcheck comes from the Dockerfile (GET /api/health).
+
+volumes:
+  ruuvi-data:
+    name: ruuvi-data

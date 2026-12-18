@@ -1,0 +1,19 @@
+# Runtime dependencies (pinned). Update with: ./ruuvi.sh update (see MAINTENANCE.md)
+fastapi==0.168.2
+starlette==1.10.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+anyio==4.16.0
+uvicorn==0.58.0
+h11==0.16.0
+click==8.5.1
+# Optional BlueZ/D-Bus scanner backend (RUUVI_SCANNER=bleak); imported lazily.
+bleak==3.1.0
+dbus-fast==5.2.0
+# Transitive dependencies (pinned for reproducible builds)
+annotated-doc==0.0.7
+annotated-types==0.8.0
+idna==3.22
+opentelemetry-api==1.46.2
+typing-inspection==0.4.5
+typing_extensions==4.16.0

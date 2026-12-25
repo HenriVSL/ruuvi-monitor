@@ -1,6 +1,6 @@
 # Runtime dependencies (pinned). Update with: ./ruuvi.sh update (see MAINTENANCE.md)
-fastapi==0.168.2
-starlette==1.10.0
+fastapi==0.168.4
+starlette==1.11.2
 pydantic==2.14.4
 pydantic_core==2.50.5
 anyio==4.16.0
